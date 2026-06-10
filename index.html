@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aposentadoria | SuporteADV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d0d; color: #e0e0e0; padding: 24px 16px; }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+  h1 { font-size: 1.5rem; color: #008080; margin-bottom: 6px; }
+  .subtitle { font-size: 0.88rem; color: #888; line-height: 1.5; }
+  .brand { font-size: 0.78rem; margin-top: 8px; color: #555; }
+  .brand span.s { color: #8B00FF; font-weight: 700; }
+  .brand span.a { color: #008080; font-weight: 700; }
+
+  .card { background: #111; border-radius: 10px; border: 1px solid #222; border-left: 3px solid #8B00FF; padding: 20px 22px; margin-bottom: 14px; transition: border-left-color 0.2s; }
+  .card:hover { border-left-color: #008080; }
+  .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field.full { grid-column: 1 / -1; }
+
+  .field label { display: block; font-size: 0.78rem; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #333; border-radius: 6px;
+    font-size: 0.95rem; color: #fff; background: #1a1a1a; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #008080; box-shadow: 0 0 0 2px rgba(0,128,128,0.2); }
+  .field select option { background: #1a1a1a; }
+
+  .info-box { background: #0d1a1a; border: 1px solid #1a3a3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: #666; line-height: 1.6; }
+  .info-box b { color: #008080; }
+
+  button.calcular { background: #008080; color: #fff; border: none; padding: 10px 26px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: background 0.18s; text-transform: uppercase; }
+  button.calcular:hover { background: #006666; box-shadow: 0 0 10px rgba(0,128,128,0.4); }
+
+  /* Status */
+  .resultado { background: #0a1a0a; border: 1px solid #1a4a1a; border-radius: 10px; padding: 20px 22px; margin-top: 14px; display: none; }
+  .resultado.visible { display: block; }
+  .resultado-titulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .status-box { text-align: center; margin-bottom: 20px; padding: 20px; background: #111; border-radius: 10px; border: 1px solid #1a1a1a; }
+  .status-icone { font-size: 2.8rem; margin-bottom: 10px; }
+  .status-txt { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+  .status-txt.pode { color: #00ff00; }
+  .status-txt.nao { color: #ff4444; }
+  .status-txt.proximo { color: #ffaa00; }
+  .status-sub { font-size: 0.85rem; color: #666; }
+
+  /* Requisitos */
+  .requisitos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .req-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #111; border-radius: 8px; border-left: 3px solid #333; }
+  .req-item.ok { border-left-color: #00ff00; }
+  .req-item.falta { border-left-color: #ff4444; }
+  .req-item.parcial { border-left-color: #ffaa00; }
+  .req-icone { font-size: 1.2rem; flex-shrink: 0; }
+  .req-info { flex: 1; }
+  .req-nome { font-size: 0.88rem; font-weight: 700; color: #ccc; margin-bottom: 2px; }
+  .req-detalhe { font-size: 0.72rem; color: #555; }
+  .req-status { font-size: 0.88rem; font-weight: 700; font-family: 'Courier New', monospace; }
+  .req-item.ok .req-status { color: #00ff00; }
+  .req-item.falta .req-status { color: #ff4444; }
+  .req-item.parcial .req-status { color: #ffaa00; }
+
+  /* Barra progresso */
+  .prog-wrap { margin-bottom: 16px; }
+  .prog-wrap label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 6px; }
+  .prog-bg { background: #1a1a1a; border-radius: 6px; height: 18px; overflow: hidden; margin-bottom: 4px; }
+  .prog-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 0.65rem; font-weight: 700; color: #fff; transition: width 0.5s; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .res-grid { grid-template-columns: 1fr 1fr; } }
+  .res-item label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+  .res-item .valor { font-size: 1rem; font-weight: 700; color: #ccc; font-family: 'Courier New', monospace; }
+  .res-item .valor.teal { color: #008080; }
+  .res-item .valor.sec { color: #555; font-size: 0.9rem; }
+
+  .divider { border: none; border-top: 1px solid #1a3a1a; margin: 14px 0; }
+
+  /* Benefício estimado */
+  .beneficio-card { background: #0d1a0d; border: 1px solid #1a4a1a; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .bc-titulo { font-size: 0.75rem; text-transform: uppercase; color: #008080; font-weight: 700; margin-bottom: 12px; }
+  .bc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .bc-grid { grid-template-columns: 1fr; } }
+  .bc-item label { display: block; font-size: 0.68rem; color: #555; text-transform: uppercase; margin-bottom: 3px; }
+  .bc-item .bci-valor { font-size: 1rem; font-weight: 700; color: #00ff00; font-family: 'Courier New', monospace; }
+
+  /* Tabela modalidades */
+  .modal-wrap { margin-top: 14px; overflow-x: auto; }
+  .modal-wrap summary { cursor: pointer; color: #555; font-size: 0.78rem; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 500px; }
+  th { text-align: left; color: #555; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 0.72rem; text-transform: uppercase; }
+  td { color: #999; padding: 6px 8px; border-bottom: 1px solid #1a1a1a; }
+  tr:hover td { background: #151515; }
+  td.dest { color: #00ff00; font-weight: 700; }
+  tr.pode td { background: #0a1a0a; }
+
+  .erro { background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 8px; padding: 14px 16px; color: #ff6666; font-size: 0.88rem; margin-top: 14px; display: none; }
+  .erro.visible { display: block; }
+  .aviso { font-size: 0.72rem; color: #444; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Calculadora de Aposentadoria</h1>
+    <p class="subtitle">Verifique as condições para aposentadoria conforme a Reforma da Previdência (EC 103/2019) e estime o benefício.</p>
+    <p class="brand"><span class="s">suporte</span><span class="a">ADV</span>.br — Ferramentas para Advogados</p>
+  </div>
+
+  <div class="card">
+    <div class="info-box">
+      <b>Reforma da Previdência (EC 103/2019):</b> Extinguiu a aposentadoria por tempo de contribuição pura. As modalidades vigentes são: <b>Aposentadoria por Idade</b> (65H/62M + 15 anos contribuição), <b>Aposentadoria Programada</b> (regra progressiva) e <b>Regras de Transição</b> para quem já contribuía antes de 13/11/2019.
+    </div>
+
+    <div class="card-label">Dados do Segurado</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Sexo</label>
+        <select id="sexo" onchange="atualizarRegras()">
+          <option value="M">Masculino</option>
+          <option value="F">Feminino</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Data de nascimento</label>
+        <input type="date" id="dataNasc">
+      </div>
+      <div class="field">
+        <label>Tempo de contribuição atual (anos)</label>
+        <input type="number" id="tempoContrib" placeholder="Ex: 28" step="0.5" min="0" max="50">
+      </div>
+      <div class="field">
+        <label>Data de início das contribuições</label>
+        <input type="date" id="dataInicioContrib">
+      </div>
+      <div class="field">
+        <label>Categoria do segurado</label>
+        <select id="categoria">
+          <option value="empregado">Empregado / CLT</option>
+          <option value="autonomo">Autônomo / Contribuinte individual</option>
+          <option value="servidor">Servidor público (RPPS)</option>
+          <option value="professor">Professor (redução 5 anos)</option>
+          <option value="rural">Trabalhador rural / Segurado especial</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Média salarial (últimos salários) (R$)</label>
+        <input type="number" id="mediaSalarial" placeholder="Ex: 4500" step="0.01" min="0">
+      </div>
+    </div>
+    <button class="calcular" onclick="calcular()">VERIFICAR</button>
+  </div>
+
+  <div class="erro" id="erro"></div>
+
+  <div class="resultado" id="resultado">
+    <div class="resultado-titulo" id="res-titulo">Análise — Aposentadoria</div>
+
+    <div class="status-box">
+      <div class="status-icone" id="res-icone">—</div>
+      <div class="status-txt" id="res-status">—</div>
+      <div class="status-sub" id="res-sub">—</div>
+    </div>
+
+    <div class="resultado-titulo">Requisitos por Modalidade</div>
+    <div class="requisitos" id="requisitos"></div>
+
+    <div class="prog-wrap">
+      <label>Progresso no requisito mais próximo</label>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill">—</div></div>
+      <div style="font-size:0.72rem;color:#555;text-align:right" id="prog-label">—</div>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-item"><label>Idade atual</label><div class="valor teal" id="res-idade">—</div></div>
+      <div class="res-item"><label>Tempo contribuição</label><div class="valor" id="res-contrib">—</div></div>
+      <div class="res-item"><label>Falta para se aposentar</label><div class="valor sec" id="res-falta">—</div></div>
+    </div>
+
+    <div class="beneficio-card" id="beneficio-card" style="display:none">
+      <div class="bc-titulo">💰 Estimativa do Benefício</div>
+      <div class="bc-grid">
+        <div class="bc-item"><label>Salário de benefício</label><div class="bci-valor" id="bc-salario">—</div></div>
+        <div class="bc-item"><label>Coeficiente (%)</label><div class="bci-valor" id="bc-coeficiente">—</div></div>
+        <div class="bc-item"><label>Benefício estimado</label><div class="bci-valor" id="bc-beneficio">—</div></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <details class="modal-wrap">
+      <summary>Ver todas as modalidades e regras de transição</summary>
+      <table>
+        <thead><tr><th>Modalidade</th><th>Homem</th><th>Mulher</th><th>Observação</th></tr></thead>
+        <tbody id="tabela-modal"></tbody>
+      </table>
+    </details>
+
+    <p class="aviso">⚠️ Esta calculadora é apenas uma estimativa. A aposentadoria real depende de comprovação de contribuições no CNIS, análise pelo INSS e possíveis carências específicas. Para direitos adquiridos antes de 13/11/2019, podem se aplicar as regras antigas. Consulte um advogado previdencialista.</p>
+  </div>
+
+</div>
+
+<script>
+const SM = 1518;
+const TETO_INSS = 7786.02;
+
+function atualizarRegras() {}
+
+function calcIdade(nasc, ref) {
+  const d = new Date(ref - nasc);
+  return Math.abs(new Date(d).getUTCFullYear() - 1970) + (d.getMonth() / 12);
+}
+
+function fmtMoeda(v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function fmtAnos(v) { const a = Math.floor(v); const m = Math.round((v-a)*12); return `${a}a ${m}m`; }
+
+function showErro(msg) {
+  document.getElementById('erro').textContent = msg;
+  document.getElementById('erro').classList.add('visible');
+  document.getElementById('resultado').classList.remove('visible');
+}
+function hideErro() { document.getElementById('erro').classList.remove('visible'); }
+
+function calcular() {
+  hideErro();
+
+  const sexo = document.getElementById('sexo').value;
+  const nascStr = document.getElementById('dataNasc').value;
+  if (!nascStr) return showErro('Informe a data de nascimento.');
+
+  const nasc = new Date(nascStr+'T12:00:00');
+  const hoje = new Date();
+  const idadeAnos = calcIdade(nasc, hoje);
+
+  let tempoContrib = parseFloat(document.getElementById('tempoContrib').value) || 0;
+  const inicioStr = document.getElementById('dataInicioContrib').value;
+  if (inicioStr && tempoContrib === 0) {
+    const inicio = new Date(inicioStr+'T12:00:00');
+    tempoContrib = (hoje - inicio) / (365.25 * 24 * 3600 * 1000);
+  }
+  if (tempoContrib <= 0) return showErro('Informe o tempo de contribuição.');
+
+  const categoria = document.getElementById('categoria').value;
+  const media = parseFloat(document.getElementById('mediaSalarial').value) || SM;
+
+  // Redução professor
+  const reducaoProf = categoria === 'professor' ? 5 : 0;
+
+  // Modalidades EC 103/2019
+  const idadeMinH = 65 - reducaoProf;
+  const idadeMinM = 62 - reducaoProf;
+  const idadeMin = sexo === 'M' ? idadeMinH : idadeMinM;
+  const tempoMinIdade = 15;
+  const tempoMinProg = sexo === 'M' ? (35 - reducaoProf) : (30 - reducaoProf);
+
+  // Pontos (regra progressiva 2025)
+  const pontosH2025 = 105;
+  const pontosM2025 = 100;
+  const pontos = sexo === 'M' ? pontosM2025 : pontosH2025;
+  const pontosAtuais = idadeAnos + tempoContrib;
+
+  // Regra da idade
+  const okIdade = idadeAnos >= idadeMin && tempoContrib >= tempoMinIdade;
+  // Regra do tempo (programada)
+  const okTempo = tempoContrib >= tempoMinProg && idadeAnos >= (sexo === 'M' ? 57 : 60);
+  // Regra dos pontos
+  const okPontos = pontosAtuais >= pontos && tempoContrib >= tempoMinProg;
+  // Regra rural
+  const okRural = categoria === 'rural' && ((sexo === 'M' && idadeAnos >= 60) || (sexo === 'F' && idadeAnos >= 55)) && tempoContrib >= 15;
+
+  const podeAposentar = okIdade || okTempo || okPontos || okRural;
+
+  // Status
+  let statusTxt, statusCls, icone;
+  if (podeAposentar) {
+    statusTxt = 'Pode se aposentar!';
+    statusCls = 'pode';
+    icone = '✅';
+  } else {
+    const faltaIdade = Math.max(0, idadeMin - idadeAnos);
+    const faltaTempo = Math.max(0, tempoMinProg - tempoContrib);
+    const faltaMeses = Math.min(faltaIdade, faltaTempo) * 12;
+    if (faltaMeses <= 24) {
+      statusTxt = `Faltam menos de ${Math.ceil(faltaMeses)} meses`;
+      statusCls = 'proximo';
+      icone = '⏳';
+    } else {
+      statusTxt = 'Ainda não pode se aposentar';
+      statusCls = 'nao';
+      icone = '❌';
+    }
+  }
+
+  document.getElementById('res-titulo').textContent = `Aposentadoria — ${sexo === 'M' ? 'Homem' : 'Mulher'}`;
+  document.getElementById('res-icone').textContent = icone;
+  document.getElementById('res-status').textContent = statusTxt;
+  document.getElementById('res-status').className = `status-txt ${statusCls}`;
+  document.getElementById('res-sub').textContent = `Idade: ${fmtAnos(idadeAnos)} | Contribuição: ${fmtAnos(tempoContrib)} | Pontos: ${pontosAtuais.toFixed(1)}`;
+  document.getElementById('res-idade').textContent = fmtAnos(idadeAnos);
+  document.getElementById('res-contrib').textContent = fmtAnos(tempoContrib);
+
+  // Calcular falta
+  const faltaIdadeAnos = Math.max(0, idadeMin - idadeAnos);
+  const faltaTempoAnos = Math.max(0, tempoMinProg - tempoContrib);
+  const faltaPontos = Math.max(0, pontos - pontosAtuais);
+  const faltaMin = Math.min(
+    okIdade ? 0 : faltaIdadeAnos,
+    okTempo ? 0 : Math.max(faltaTempoAnos, Math.max(0, (sexo==='M'?60:57) - idadeAnos)),
+    okPontos ? 0 : faltaPontos/2
+  );
+  document.getElementById('res-falta').textContent = podeAposentar ? 'Já pode!' : fmtAnos(faltaMin);
+
+  // Requisitos
+  const reqDiv = document.getElementById('requisitos');
+  reqDiv.innerHTML = '';
+  const addReq = (nome, detalhe, ok, status) => {
+    const div = document.createElement('div');
+    div.className = `req-item ${ok ? 'ok' : 'falta'}`;
+    div.innerHTML = `
+      <div class="req-icone">${ok ? '✅' : '❌'}</div>
+      <div class="req-info">
+        <div class="req-nome">${nome}</div>
+        <div class="req-detalhe">${detalhe}</div>
+      </div>
+      <div class="req-status">${status}</div>`;
+    reqDiv.appendChild(div);
+  };
+
+  addReq(
+    `Aposentadoria por Idade (${idadeMin}+ anos)`,
+    `Mínimo ${tempoMinIdade} anos de contribuição`,
+    okIdade,
+    `${idadeAnos.toFixed(1)}/${idadeMin} anos | ${tempoContrib.toFixed(1)}/${tempoMinIdade} contrib.`
+  );
+  addReq(
+    `Aposentadoria Programada (${tempoMinProg} anos contrib.)`,
+    `Homem ≥ 60 anos | Mulher ≥ 57 anos`,
+    okTempo,
+    `${tempoContrib.toFixed(1)}/${tempoMinProg} anos`
+  );
+  addReq(
+    `Regra dos Pontos (${pontos} pontos)`,
+    `Pontos = idade + tempo de contribuição`,
+    okPontos,
+    `${pontosAtuais.toFixed(1)}/${pontos} pontos`
+  );
+  if (categoria === 'rural') {
+    addReq(
+      `Trabalhador Rural (${sexo==='M'?'60':'55'} anos)`,
+      '15 anos de contribuição',
+      okRural,
+      `${idadeAnos.toFixed(1)} anos`
+    );
+  }
+
+  // Barra progresso
+  const progresso = Math.min(100, Math.max(
+    (idadeAnos / idadeMin) * 100,
+    (tempoContrib / tempoMinProg) * 100,
+    (pontosAtuais / pontos) * 100
+  ));
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = progresso.toFixed(1) + '%';
+  fill.style.background = progresso >= 100 ? '#00ff00' : progresso >= 80 ? '#ffaa00' : '#008080';
+  fill.textContent = progresso.toFixed(0) + '%';
+  document.getElementById('prog-label').textContent = `${progresso.toFixed(1)}% do requisito mais próximo atingido`;
+
+  // Benefício estimado
+  if (media > 0) {
+    const salBenef = Math.min(media, TETO_INSS);
+    // Coeficiente EC 103: 60% + 2% por ano acima do mínimo
+    const excedente = Math.max(0, tempoContrib - tempoMinProg);
+    const coeficiente = Math.min(100, 60 + excedente * 2);
+    const beneficio = Math.max(SM, salBenef * coeficiente / 100);
+    document.getElementById('bc-salario').textContent = fmtMoeda(salBenef);
+    document.getElementById('bc-coeficiente').textContent = coeficiente.toFixed(0) + '%';
+    document.getElementById('bc-beneficio').textContent = fmtMoeda(beneficio);
+    document.getElementById('beneficio-card').style.display = '';
+  }
+
+  // Tabela modalidades
+  const tbody = document.getElementById('tabela-modal');
+  tbody.innerHTML = '';
+  const modalidades = [
+    { nome:'Aposentadoria por Idade', h:'65 anos + 15 contrib.', m:'62 anos + 15 contrib.', obs:'Regra geral EC 103', podH: okIdade, podF: okIdade },
+    { nome:'Aposentadoria Programada', h:'60 anos + 35 contrib.', m:'57 anos + 30 contrib.', obs:'Coeficiente progressivo', podH: okTempo, podF: okTempo },
+    { nome:'Regra dos Pontos (2025)', h:'105 pontos + 35 contrib.', m:'100 pontos + 30 contrib.', obs:'Pontos = idade + contribuição', podH: okPontos, podF: okPontos },
+    { nome:'Trabalhador Rural', h:'60 anos + 15 contrib.', m:'55 anos + 15 contrib.', obs:'Segurado especial', podH: okRural, podF: okRural },
+    { nome:'Professor(a)', h:'60 anos + 30 contrib.', m:'57 anos + 25 contrib.', obs:'Redução de 5 anos', podH: false, podF: false },
+  ];
+  modalidades.forEach(m => {
+    const tr = document.createElement('tr');
+    const pode = sexo === 'M' ? m.podH : m.podF;
+    if (pode) tr.className = 'pode';
+    tr.innerHTML = `
+      <td style="color:${pode?'#00ff00':'#999'}">${m.nome}${pode?' ✅':''}</td>
+      <td>${m.h}</td>
+      <td>${m.m}</td>
+      <td style="color:#555;font-size:0.78rem">${m.obs}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('resultado').classList.add('visible');
+}
+
+// Init
+const hoje = new Date();
+document.getElementById('dataNasc').value = new Date(hoje.getFullYear()-52, hoje.getMonth(), hoje.getDate()).toISOString().split('T')[0];
+document.getElementById('dataInicioContrib').value = new Date(hoje.getFullYear()-28, hoje.getMonth(), hoje.getDate()).toISOString().split('T')[0];
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const f = document.activeElement; if (f && (f.tagName==='INPUT'||f.tagName==='SELECT')) calcular(); }
+});
+</script>
+</body>
+</html>
